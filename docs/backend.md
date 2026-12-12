@@ -1,0 +1,50 @@
+# Backend
+
+## Introduction
+
+This document shares similarities with [Routes](routes.md), except for consisting detailed explanation for each back-end endpoint.
+
+### `/`
+
+`hooks.server.ts`:
+- Validate login status (Done, came with BetterAuth's demo.)
+- Return user account details (Done, came with BetterAuth's demo.)
+
+### `/(app)/[...path]`
+
+`+page.server.ts`: 
+
+For the `load` function, it lists and returns the requested directory in an array.
+
+Below is a function I planned to implement for retrieving the array.
+
+```ts
+type listDirectory = (path: string) => {
+  type: "file" | "dir", // Whether it is a file or a directory.
+  name: string, // Name of file/directory.
+  icon?: string // Base64-encoded icon image string.
+}[]
+```
+
+### `/api/file/[...path]`
+
+`+server.ts`:
+
+This endpoint solely serves the purpose of streaming binary data of requested file.
+
+It should return:
+
+```ts
+new Response(...)
+```
+
+```ts
+Bun.file("/path/to/file").stream() // ReadableStream
+```
+
+Header:
+```
+Content-Type: application/octet-stream
+Content-Length: byte value of file
+Content-Disposition: inline for preview mode, attachment if download is requested.
+```
