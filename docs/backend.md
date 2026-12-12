@@ -22,7 +22,7 @@ Below is a function I planned to implement for retrieving the array.
 type listDirectory = (path: string) => {
   type: "file" | "dir", // Whether it is a file or a directory.
   name: string, // Name of file/directory.
-  icon?: string // Base64-encoded icon image string.
+  icon?: string // Base64 string of the resized icon image.
 }[]
 ```
 
