@@ -14,7 +14,7 @@ This document shares similarities with [Routes](routes.md), except for consistin
 
 `+page.server.ts`: 
 
-For the `load` function, it lists and returns the requested directory in an array.
+For the `load()` function, it lists and returns the requested directory in an array.
 
 Below is a function I planned to implement for retrieving the array.
 
@@ -25,6 +25,23 @@ type listDirectory = (path: string) => {
   icon?: string // Base64 string of the resized icon image.
 }[]
 ```
+
+Update:
+
+Type Declaration(s):
+
+```ts
+interface DirectoryEntry {
+  name: string;
+  type: string;
+  size: number;
+  isDirectory: boolean;
+}
+
+function getDirectoryEntries(path: string): Promise<DirectoryEntry[]> {...}
+```
+
+Now the `load()` function calls `getDirectoryEntries()`, passing `param.path` as the `path` argument, then returns `{ entries: DirectoryEntry[] }` to the front-end.
 
 ### `/api/file/[...path]`
 
