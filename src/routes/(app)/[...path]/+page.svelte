@@ -1,13 +1,37 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { join } from 'path-browserify';
 	import type { PageProps } from './$types.d.ts';
 	let { data, params }: PageProps = $props();
-	const path = $derived(params.path || '/');
+	const currentPath: string = $derived(params.path || '/');
+
+	async function cd(directory: string): Promise<void> {
+		let nextPath: string;
+		if (directory === '..') {
+			const currentDirectory: string = currentPath.split('/').pop() ?? '';
+			nextPath = currentPath.slice(0, -currentDirectory.length - 1);
+		} else {
+			nextPath = join(currentPath, directory);
+		}
+		if (nextPath.startsWith('/')) nextPath = nextPath.slice(1);
+		await goto(resolve('/(app)/[...path]', { path: nextPath }));
+	}
 </script>
 
-<h1>URL: {path}</h1>
+<h1>URL: {currentPath}</h1>
+
+{#if currentPath !== '/'}
+	<button onclick={() => cd('..')}>Parent directory</button>
+{/if}
 
 <ul>
-	{#each data.dir as node, key (node)}
-		<li {key}>{node}</li>
+	{#each data.entries as entry, key (entry)}
+		<li {key}>
+			<button onclick={entry.isDirectory ? () => cd(entry.name) : undefined}>
+				{entry.name}
+				{entry.type}
+			</button>
+		</li>
 	{/each}
 </ul>
