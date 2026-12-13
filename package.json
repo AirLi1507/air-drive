@@ -81,6 +81,8 @@
 		"svelte": "^5.0.0"
 	},
 	"dependencies": {
-		"better-sqlite3": "^13.2.0"
+		"@types/path-browserify": "^1.0.3",
+		"better-sqlite3": "^13.2.0",
+		"path-browserify": "^1.0.1"
 	}
 }
