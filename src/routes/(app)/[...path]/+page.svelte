@@ -5,6 +5,7 @@
 	import type { PageProps } from './$types.d.ts';
 	import { IconFile, IconFolder } from '@tabler/icons-svelte';
 	let { data, params }: PageProps = $props();
+	let viewUrl: string | undefined = $state<string | undefined>();
 	const currentPath: string = $derived(params.path || '/');
 
 	async function cd(directory: string): Promise<void> {
@@ -18,25 +19,37 @@
 		if (nextPath.startsWith('/')) nextPath = nextPath.slice(1);
 		await goto(resolve('/(app)/[...path]', { path: nextPath }));
 	}
+
+	function view(file: string): void {
+		viewUrl = file;
+	}
 </script>
 
-<h1>URL: {currentPath}</h1>
+{#if viewUrl}
+	<button onclick={(): void => (viewUrl = undefined)}>Exit preview</button>
+	<iframe title={viewUrl} src={'/api/file/' + viewUrl}></iframe>
+{:else}
+	<h1>URL: {currentPath}</h1>
 
-{#if currentPath !== '/'}
-	<button onclick={() => cd('..')}>Parent directory</button>
+	{#if currentPath !== '/'}
+		<button onclick={() => cd('..')}>Parent directory</button>
+	{/if}
+
+	<ul>
+		{#each data.entries as entry, key (entry)}
+			<li {key}>
+				<button
+					class="flex"
+					onclick={entry.isDirectory ? () => cd(entry.name) : () => view(entry.name)}
+				>
+					{#if entry.isDirectory}
+						<IconFolder />
+					{:else}
+						<IconFile />
+					{/if}
+					{entry.name}
+				</button>
+			</li>
+		{/each}
+	</ul>
 {/if}
-
-<ul>
-	{#each data.entries as entry, key (entry)}
-		<li {key}>
-			<button class="flex" onclick={entry.isDirectory ? () => cd(entry.name) : undefined}>
-				{#if entry.isDirectory}
-					<IconFolder />
-				{:else}
-					<IconFile />
-				{/if}
-				{entry.name}
-			</button>
-		</li>
-	{/each}
-</ul>
