@@ -1,6 +1,5 @@
 import { sanitizePath } from "#lib/server/path.ts";
 import { error, type RequestHandler } from "@sveltejs/kit";
-import { existsSync } from "fs";
 import { type BunFile } from "bun";
 
 export const GET: RequestHandler = async ({ url, locals, params }) => {
@@ -14,17 +13,13 @@ export const GET: RequestHandler = async ({ url, locals, params }) => {
 
   const sanitizedPath: string = sanitizePath(path);
 
-  if (
-    !existsSync(sanitizedPath) ||
-    (await Bun.file(sanitizedPath).stat()).isDirectory()
-  ) return error(403, "The requested path is invalid.");
-
-  /*
-    let permission: boolean = true;
-    access(sanitizedPath, constants.R_OK, (err)=> permission = err ? false : true)
-  */
-
   const file: BunFile = Bun.file(sanitizedPath);
+
+  if (!await file.exists()) return error(403, "The requested path is invalid.");
+
+  const { uid } = await file.stat()
+
+  if (uid !== process.getuid() || 0) return error(403, "Permission denied.")
 
   return new Response(file.stream(), {
     headers: {
