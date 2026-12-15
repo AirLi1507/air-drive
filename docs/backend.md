@@ -26,7 +26,7 @@ type listDirectory = (path: string) => {
 }[]
 ```
 
-Update:
+-----UPDATE 2026/12/13 START-----
 
 Type Declaration(s):
 
@@ -42,6 +42,8 @@ function getDirectoryEntries(path: string): Promise<DirectoryEntry[]> {...}
 ```
 
 Now the `load()` function calls `getDirectoryEntries()`, passing `param.path` as the `path` argument, then returns `{ entries: DirectoryEntry[] }` to the front-end.
+
+-----UPDATE END-----
 
 ### `/api/file/[...path]`
 
@@ -65,3 +67,7 @@ Content-Type: application/octet-stream
 Content-Length: byte value of file
 Content-Disposition: inline for preview mode, attachment if download is requested.
 ```
+
+-----UPDATE 2026/12/15 START-----
+The above feature in `+server.ts` is implemented.
+-----UPDATE END-----
