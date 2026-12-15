@@ -1,9 +1,8 @@
 import type { PageServerLoad } from "./$types";
-import { DATA_ROOT } from "$app/env/private";
 import { readdir } from "fs/promises";
 import { Dirent, existsSync } from "fs";
-import { join } from "path";
 import { error } from "@sveltejs/kit";
+import { sanitizePath } from "#lib/server/path.ts";
 
 interface DirectoryEntry {
   name: string;
@@ -12,14 +11,8 @@ interface DirectoryEntry {
   isDirectory: boolean;
 }
 
-const pathSanitize = (path: string): string =>
-  join(DATA_ROOT,
-    path.trim().
-      replaceAll("..", "")
-  );
-
 const getDirectoryEntries = async (path: string): Promise<DirectoryEntry[]> => {
-  const sanitizedPath: string = pathSanitize(path);
+  const sanitizedPath: string = sanitizePath(path);
   if (existsSync(sanitizedPath)) {
     const list: Dirent<string>[] = await readdir(sanitizedPath, { withFileTypes: true })
     const entries: DirectoryEntry[] = list
@@ -28,11 +21,11 @@ const getDirectoryEntries = async (path: string): Promise<DirectoryEntry[]> => {
           name: item.name,
           type: Bun.file(item.name).type,
           size: Bun.file(item.name).size,
-          isDirectory: item.isDirectory() ?? item.isSymbolicLink()
+          isDirectory: item.isDirectory() || item.isSymbolicLink()
         }
       })
     return entries
-  } else throw new Error(`The requested path ${sanitizedPath} is invalid.`)
+  } else throw new Error(`The requested path is invalid.`)
 }
 
 export const load: PageServerLoad = async ({ params }) => {
