@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { join } from 'path-browserify';
 	import type { PageProps } from './$types.d.ts';
+	import { IconFile, IconFolder } from '@tabler/icons-svelte';
 	let { data, params }: PageProps = $props();
 	const currentPath: string = $derived(params.path || '/');
 
@@ -28,9 +29,13 @@
 <ul>
 	{#each data.entries as entry, key (entry)}
 		<li {key}>
-			<button onclick={entry.isDirectory ? () => cd(entry.name) : undefined}>
+			<button class="flex" onclick={entry.isDirectory ? () => cd(entry.name) : undefined}>
+				{#if entry.isDirectory}
+					<IconFolder />
+				{:else}
+					<IconFile />
+				{/if}
 				{entry.name}
-				{entry.type}
 			</button>
 		</li>
 	{/each}
