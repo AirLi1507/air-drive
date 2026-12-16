@@ -1,7 +1,7 @@
 import type { PageServerLoad } from "./$types";
 import { readdir } from "fs/promises";
 import { Dirent, existsSync } from "fs";
-import { error } from "@sveltejs/kit";
+import { error, redirect } from "@sveltejs/kit";
 import { sanitizePath } from "#lib/server/path.ts";
 
 interface DirectoryEntry {
@@ -28,7 +28,12 @@ const getDirectoryEntries = async (path: string): Promise<DirectoryEntry[]> => {
   } else throw new Error(`The requested path is invalid.`)
 }
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ locals, params }) => {
+
+  if (!locals.user) {
+    return redirect(302, "/login")
+  }
+
   try {
     const entries: DirectoryEntry[] = await getDirectoryEntries(params.path)
     return { entries }
