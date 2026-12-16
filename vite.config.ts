@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import path from 'path';
 
 export default defineConfig({
   plugins: [
@@ -17,7 +18,7 @@ export default defineConfig({
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes('node_modules') ? undefined : true
       },
-      adapter: adapter()
+      adapter: adapter(),
     }),
 
     paraglideVitePlugin({
@@ -26,5 +27,10 @@ export default defineConfig({
       emitTsDeclarations: true
     })
   ],
-  devtools: { apply: 'all', clientAuth: true }
+  devtools: { apply: 'all', clientAuth: true },
+  resolve: {
+    alias: {
+      "#layout": path.resolve(__dirname, "src/routes/layout.css")
+    }
+  }
 });
