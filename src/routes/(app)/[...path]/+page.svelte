@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { join } from 'path-browserify';
 	import type { PageProps } from './$types.d.ts';
-	import { IconFile, IconFolder } from '@tabler/icons-svelte';
+	import IconFile from '@tabler/icons-svelte/icons/file';
+	import IconFolder from '@tabler/icons-svelte/icons/folder';
 	let { data, params }: PageProps = $props();
 	let viewUrl: string | undefined = $state<string | undefined>();
 	const currentPath: string = $derived(params.path || '/');
